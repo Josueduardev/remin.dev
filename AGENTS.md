@@ -9,14 +9,22 @@ Construir durante Supabase Builder Day una app que recupere proyectos públicos 
 - Trabajar solo en `C:\Users\EQUIPO\Desktop\startups\remindev`. Inicializar y publicar **un único repositorio Git público desde esta carpeta**. No crear otro repositorio, clon ni worktree.
 - Este archivo es la fuente de verdad del proyecto; `CLAUDE.md` solo detalla el papel de Claude. Prevalecen las instrucciones recientes del usuario.
 - Revisar archivos y `git status` antes de editar. No sobrescribir cambios simultáneos. Acordar contratos compartidos antes de integrar.
-- Hacer commits pequeños después de cada incremento funcional y subirlos con frecuencia. Nunca incluir `.env`, claves, tokens ni `.vercel/` en Git.
+- Mantener un historial de commits atómicos y subirlos con frecuencia según la sección «Commits y publicación». Nunca incluir `.env`, claves, tokens ni `.vercel/` en Git.
 
 ## Roles
 
 - **Usuario:** decide alcance y momento de envío; completa check-in y accesos personales.
-- **Codex:** integra el producto, construye `app/` y `components/`, comprueba la experiencia móvil y despliega en Vercel.
-- **Claude:** implementa `supabase/`, migraciones, RLS, Edge Function `revive` y módulos de servidor en `lib/`; entrega contratos de datos claros para las pantallas.
+- **Codex:** integra el producto, construye `app/` y `components/`, comprueba la experiencia móvil y despliega en Vercel. Tiene acceso a Supabase **verificado**: pudo consultar el proyecto `remindev` y ejecutar consultas de lectura. Es el responsable único de revisar, crear y subir los commits de este repositorio.
+- **Claude:** implementa `supabase/`, migraciones, RLS, Edge Function `revive` y módulos de servidor en `lib/`; entrega contratos de datos claros para las pantallas. Su acceso propio a Supabase **no está verificado**: antes de depender de él debe probar una consulta de lectura al proyecto correcto. Si no tiene acceso, Codex ejecuta y verifica los cambios de Supabase.
 - Las áreas indican responsabilidad, no exclusividad. Si trabaja un solo agente, completa el siguiente paso necesario de extremo a extremo. Si ambos trabajan a la vez, no editar el mismo archivo simultáneamente. Usar este mismo repo y coordinar nombres de variables, esquema y respuestas.
+
+## Commits y publicación
+
+- **Codex es el integrador de Git:** Claude entrega sus cambios y un resumen verificable; Codex revisa el diff, prepara únicamente los archivos de esa unidad de trabajo, crea el commit y hace push al único remoto cuando exista. Claude no crea commits ni hace push en paralelo. Si Codex no está disponible, el usuario puede delegar explícitamente esa responsabilidad a Claude.
+- Cada commit representa **un solo cambio coherente** que pueda entenderse y, en lo posible, revertirse por separado. No mezclar documentación, interfaz, base de datos y correcciones independientes en un commit grande. Tampoco fragmentar un cambio inseparable en commits que rompan el build.
+- Mensaje de **una sola línea**, breve y semántico, sin descripción extensa ni cuerpo: `feat: list public repositories`, `fix: handle missing README`, `docs: clarify agent roles`. Usar `feat`, `fix`, `docs`, `refactor` o `chore` según el cambio.
+- No añadir `Co-authored-by`, firmas de agentes ni trailers de coautoría, ni al mensaje ni por herramientas automáticas. Antes de confirmar, revisar `git diff --cached` y comprobar que no hay secretos; después verificar `git status` y el resultado del commit.
+- Hacer push frecuente para que el historial demuestre el trabajo durante el evento. Si no hay remoto configurado o falla el push, informar el bloqueo sin crear otro repositorio.
 
 ## Orden de entrega
 

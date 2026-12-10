@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AnalyzeRepository } from "../../../components/analyze-repository";
 import { getPublicRepositories, isGitHubUser, repoActivity } from "../../repositories";
 
 export default async function RepositoriesPage({ params }: { params: Promise<{ user: string }> }) {
@@ -29,6 +30,7 @@ export default async function RepositoriesPage({ params }: { params: Promise<{ u
                   <a href={"https://github.com/" + user + "/" + encodeURIComponent(repo.name)} className="break-words font-semibold hover:underline">{repo.name} ↗</a>
                   {repo.description && <p className="mt-2 break-words text-sm text-[var(--muted)]">{repo.description}</p>}
                   <p className="mt-4 text-xs text-[var(--muted)]">{[repo.language, repo.days === null ? "Sin fecha de push" : "Último push hace " + (repo.days === 1 ? "1 día" : repo.days + " días")].filter(Boolean).join(" · ")}</p>
+                  <AnalyzeRepository owner={user} repo={repo.name} />
                 </li>
               ))}
             </ul>

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { redirect } from "next/navigation";
+import { GitHubAuthButton } from "../components/github-auth-button";
 import mark from "./icon.png";
 import { isGitHubUser } from "./repositories";
 
@@ -17,8 +18,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
       <div className="mx-auto max-w-5xl px-6 sm:px-12">
       <header className="flex items-center gap-3 border-b border-white/15 py-7 text-lg font-semibold tracking-tight">
         <Image src={mark} width={28} height={28} alt="" unoptimized />
-        <span>remindev</span>
+        <span className="mr-auto">remindev</span>
+        <GitHubAuthButton />
       </header>
+      {error === "login" && <p role="alert" className="mt-4 text-sm text-[var(--muted)]">No se pudo completar el acceso con GitHub. Intenta iniciar sesión de nuevo.</p>}
       <section className="max-w-3xl py-20 sm:py-32">
         <h1 className="max-w-2xl text-5xl font-semibold leading-[1.05] tracking-tight sm:text-7xl">Retoma tus proyectos.</h1>
         <p className="mt-6 max-w-lg text-lg leading-relaxed text-[var(--muted)]">Mira qué repositorios has dejado en pausa y decide cuál retomar.</p>

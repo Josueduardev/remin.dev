@@ -1,0 +1,5 @@
+project_id = "vempfzwehwqqmvfosnxl"
+
+[functions.revive]
+# Pública sin login: la función valida entrada, limita uso y verifica la sesión solo para análisis privados.
+verify_jwt = false

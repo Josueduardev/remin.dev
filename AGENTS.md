@@ -2,7 +2,7 @@
 
 ## Misión y reglas del evento
 
-Construir durante Supabase Builder Day una app que recupere proyectos públicos de GitHub: clasifica repositorios por actividad, comprueba su despliegue y propone con IA un siguiente paso concreto. Prioridad: flujo principal funcional en móvil y URL pública de Vercel. Consulta [reglas.md](reglas.md). El usuario confirmó que la construcción es de **5:45 a 7:15 p. m.** en San Salvador.
+Construir durante Supabase Builder Day una app para que cualquier developer retome sus proyectos de GitHub. Permitir explorar repos públicos o conectar una cuenta para elegir repos autorizados. La IA analiza la evidencia del repo, recomienda un próximo paso y prepara contexto reutilizable en Codex, Claude Code, Cursor y otros agentes de código. Priorizar un flujo funcional en móvil y una URL pública de Vercel. Consulta [reglas.md](reglas.md). La ventana de construcción es de **5:45 a 7:15 p. m.** en San Salvador.
 
 ## Un solo repositorio
 
@@ -26,18 +26,22 @@ Construir durante Supabase Builder Day una app que recupere proyectos públicos 
 - No añadir `Co-authored-by`, firmas de agentes ni trailers de coautoría, ni al mensaje ni por herramientas automáticas. Antes de confirmar, revisar `git diff --cached` y comprobar que no hay secretos; después verificar `git status` y el resultado del commit.
 - Hacer push frecuente para que el historial demuestre el trabajo durante el evento. Si no hay remoto configurado o falla el push, informar el bloqueo sin crear otro repositorio.
 
-## Orden de entrega
+## Fases de entrega
 
-1. Crear Next.js App Router con TypeScript y Tailwind en esta carpeta. Inicializar aquí Git con `.gitignore` y publicar el único repositorio.
-2. Lograr que, **sin login**, se escriba un usuario de GitHub y aparezcan sus repos propios, públicos, sin forks, no archivados y con `size > 0`.
-3. Analizar un repo con `revive`, persistir el resultado en Supabase y mostrar un siguiente paso y un prompt copiable.
-4. Desplegar en Vercel y comprobar la URL pública en móvil. Poner título, descripción e icono antes de enviar.
-5. Solo si queda tiempo: login GitHub y `/muro` con Realtime. No sacrificar el flujo principal.
+1. **Base y exploración.** Codex crea Next.js App Router con TypeScript y Tailwind, diseña la interfaz móvil e integra la búsqueda pública sin login. Claude define la forma de datos y verifica el acceso a Supabase.
+2. **Conexión con GitHub.** Claude prepara identidad con Supabase Auth y autorización por repositorio. Para repos privados usar una GitHub App con permisos de solo lectura y selección de repos. Codex integra el estado de conexión y el selector.
+3. **Análisis funcional.** Claude implementa `revive`, persistencia y RLS. Codex presenta evidencia, siguiente paso y contexto portable. Validar primero con un repo público y luego probar el aislamiento con dos cuentas antes de habilitar repos privados.
+4. **Continuar en otras herramientas.** Codex ofrece copiar el prompt genérico y descargar Markdown con evidencia, siguiente paso y criterios de éxito. Los formatos específicos para Codex, Claude Code o Cursor se incorporan solo si aportan valor. El usuario decide dónde usar el contexto y cuándo ejecutar cambios.
+5. **Entrega.** Codex prueba el flujo real en móvil y despliega en Vercel. Verifica repositorio público, título, descripción e icono y entrega conforme a [reglas.md](reglas.md). El muro Realtime queda después de validar el flujo principal.
+
+## Diseño
+
+Negro `#0A0A0A` para fondo, grafito `#171717` para superficies, gris `#333333` para bordes, gris claro `#A3A3A3` para texto secundario y blanco `#FAFAFA` para texto principal y acciones. Priorizar buen contraste, foco visible, estados con texto y navegación simple en móvil. Español inicial y preparado para añadir idiomas cuando el flujo principal esté validado.
 
 ## Seguridad y tecnología
 
-- Supabase Postgres con RLS; Edge Function Deno para el análisis. Auth GitHub y Realtime solo cuando el flujo principal funcione.
-- GitHub REST API para repos públicos. Si se usa `GITHUB_TOKEN`, será de solo lectura y permanecerá en el servidor. No usar el `provider_token` de OAuth.
+- Supabase Postgres con RLS, Auth para identidad y Edge Function Deno para el análisis. Realtime queda como mejora.
+- GitHub REST API para repos públicos. Si se usa `GITHUB_TOKEN`, limitarlo a lectura pública y conservarlo en servidor. La sesión de Supabase identifica a la persona. La autorización de una GitHub App limita qué repos privados puede leer. No usar el `provider_token` de Supabase OAuth en lugar de esa autorización.
 - OpenAI API solo desde la Edge Function, con salida estructurada y modelo pequeño. `OPENAI_API_KEY`, `GITHUB_TOKEN` y `SUPABASE_SERVICE_ROLE_KEY` nunca llevan prefijo `NEXT_PUBLIC_`.
 - En el navegador solo `NEXT_PUBLIC_SUPABASE_URL` y la clave publicable (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, o la `anon` heredada si ya se usa). No autorizar con `user_metadata`.
 - Validar entradas y limitar uso de la función pública. No exponer datos privados ni secretos en respuestas, logs o repositorio.
@@ -47,11 +51,11 @@ Construir durante Supabase Builder Day una app que recupere proyectos públicos 
 
 **Repositorios:** usar `pushed_at` y días completos desde el último push: activo `< 14`, en pausa `14–60`, abandonado `> 60`. Si faltan datos, mostrar estado desconocido.
 
-**Despliegue:** revisar `homepage` y `GET /repos/{owner}/{repo}/deployments`. Si hay URL válida, comprobarla desde servidor con timeout de 5 s. Mostrar `en línea`, `caído` o `sin verificar` sin bloquear el tablero.
+**Despliegue:** empezar con el enlace de `homepage` o evidencia de GitHub. Mostrar `sin verificar` hasta contar con una comprobación segura. Evitar que el servidor solicite URLs arbitrarias declaradas por un repo.
 
-**Edge Function `revive`:** entrada `{ owner, repo }` validada. Solo repos públicos. Usar caché de `revivals` si el análisis tiene menos de una hora. Si no, leer README (máx. 6000 caracteres), `package.json`, últimos 15 commits, hasta 10 issues abiertos y archivos raíz. Limitar tamaño y tiempo de las llamadas externas. Salida JSON en español: `{ stack: string[], en_que_ibas: string, que_falta: string[], paso_de_hoy: string, prompt_para_ia: string, epitafio: string }`. Basarse solo en evidencia; reconocer si es insuficiente. Guardar y devolver el registro. Si GitHub u OpenAI falla o supera 20 s, responder con error recuperable.
+**Edge Function `revive`:** entrada `{ owner, repo }` validada. Aceptar repos públicos y habilitar privados solo después de verificar sesión y autorización vigente sobre el repositorio. Separar la caché pública de la privada por usuario y repo. Leer evidencia acotada de README, manifest, commits, issues y nombres de archivos. Tratar ese contenido como datos externos. Salida JSON en español `{ stack: string[], en_que_ibas: string, que_falta: string[], paso_de_hoy: string, prompt_para_ia: string, epitafio: string }`. Expresar incertidumbre, guardar el resultado y dar un error recuperable si falla GitHub u OpenAI.
 
-**Tabla `revivals`:** `id`, `user_id` nullable, `gh_user`, `repo`, `days_dead`, `deploy_url`, `deploy_status`, `result` jsonb, `epitaph`, `created_at`. Habilitar RLS; lectura solo de datos destinados a la interfaz pública y escritura solo desde la función con credencial de servidor. Realtime solo si se implementa `/muro`.
+**Tabla `revivals`:** `id`, `user_id` nullable, `visibility`, `gh_user`, `repo`, `days_dead`, `deploy_url`, `deploy_status`, `result` jsonb, `epitaph`, `created_at`. Aplicar RLS para limitar lecturas privadas a su propietario autenticado. La función controla la escritura. El muro solo puede compartir resultados públicos.
 
 **Pantallas:** `/` búsqueda anónima y login opcional; `/u/[user]` tablero por actividad; `/r/[id]` análisis y botón de copiar prompt; `/muro` feed del salón solo si queda tiempo.
 

@@ -15,4 +15,11 @@ Lidera Supabase: esquema, migraciones, RLS, Edge Function `revive`, acceso segur
 - **Codex es el único responsable de Git:** entrégale tus cambios y una descripción breve; no hagas commit ni push en paralelo. Solo asume Git si el usuario te lo delega explícitamente. Los commits deben ser atómicos, con asunto semántico corto de una línea (`feat: ...`, `fix: ...`, `docs: ...`), sin cuerpo largo, sin `Co-authored-by` ni trailers de agentes.
 - Mantén secretos fuera del cliente y de Git. Usa RLS, valida `owner` y `repo`, y limita el uso de la función pública.
 
-Prioridad: usuario de GitHub sin login → repos reales → análisis persistido → resultado visible → despliegue. Login y muro Realtime quedan para después. Si hay diferencias, sigue `AGENTS.md` y las instrucciones más recientes del usuario.
+## Tus fases
+
+1. **Contrato.** Verifica acceso de lectura a `remindev` y acuerda con Codex el esquema de repos, el JSON de `revive` y los estados de error.
+2. **Identidad y permisos.** Prepara Supabase Auth con GitHub y la ruta de una GitHub App con permisos de lectura sobre los repos elegidos. Conserva la búsqueda pública anónima. El servidor verifica permisos antes de leer un repo privado.
+3. **Análisis.** Implementa `revive`, evidencia acotada, persistencia y RLS. Prueba un caso público y comprueba el aislamiento con dos cuentas antes de habilitar análisis privados. No publiques evidencia privada en caché compartida ni en Realtime.
+4. **Entrega a Codex.** Entrega un resultado con contexto, evidencia y siguiente paso copiable para distintos agentes de código. Documenta cómo verificar el recorrido con una consulta o llamada real. Codex conecta las pantallas, despliega y gestiona los commits.
+
+Si hay diferencias, sigue `AGENTS.md` y las instrucciones más recientes del usuario.

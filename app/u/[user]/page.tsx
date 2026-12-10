@@ -1,6 +1,20 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AnalyzeRepository } from "../../../components/analyze-repository";
 import { getPublicRepositories, isGitHubUser, repoActivity } from "../../repositories";
+
+export async function generateMetadata({ params }: { params: Promise<{ user: string }> }): Promise<Metadata> {
+  const { user } = await params;
+  if (!isGitHubUser(user)) return { title: "Usuario no válido", robots: { index: false } };
+  const title = `Repos de @${user}: activos, en pausa y abandonados`;
+  const description = `Revisa qué proyectos de @${user} en GitHub siguen activos, cuáles están en pausa y cuáles abandonados, y obtén con IA el siguiente paso para retomarlos.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/u/${encodeURIComponent(user)}` },
+    openGraph: { title, description, url: `/u/${encodeURIComponent(user)}`, images: ["/opengraph-image"] },
+  };
+}
 
 export default async function RepositoriesPage({ params }: { params: Promise<{ user: string }> }) {
   const { user } = await params;

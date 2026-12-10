@@ -1,0 +1,22 @@
+# Remindev
+
+> Remindev ayuda a developers a retomar proyectos abandonados de GitHub. Escribes un usuario de GitHub, ves sus repos públicos ordenados por actividad (activos, en pausa, abandonados) y, con IA, obtienes un siguiente paso concreto, criterios de éxito, la evidencia usada y un prompt listo para pegar en Codex, Claude Code, Cursor u otro agente de código.
+
+Gratis, sin login para repos públicos. El login con GitHub es opcional y solo pide identidad (scope `user:email`), sin acceso a repos.
+
+## Cómo funciona
+
+- Actividad por días desde el último push: activo < 14 días, en pausa 14–60, abandonado > 60.
+- El análisis lee evidencia acotada del repo: README (hasta 6000 caracteres), manifest (package.json, pyproject.toml, Cargo.toml, go.mod…), últimos 15 commits, hasta 10 issues abiertos y archivos raíz.
+- La IA responde en español con: stack, en qué ibas, qué falta, paso de hoy (menos de 2 horas), criterios de éxito, evidencia, confianza (alta, media, baja) y un epitafio.
+- Los análisis se guardan en Supabase (Postgres con RLS) y se reutilizan durante una hora.
+
+## Páginas
+
+- [Inicio](https://remindev.vercel.app/): busca un usuario de GitHub.
+- [Repos de un usuario](https://remindev.vercel.app/u/octocat): tablero por actividad, ejemplo con `octocat`.
+- Análisis: `https://remindev.vercel.app/r/{id}` con el siguiente paso, el prompt copiable y descarga en Markdown.
+
+## Tecnología
+
+Next.js en Vercel, Supabase (Postgres, RLS, Auth con GitHub y Edge Functions), GitHub REST API y OpenAI con salida estructurada. Código abierto: https://github.com/Josueduardev/remindev

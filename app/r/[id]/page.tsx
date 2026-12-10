@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RevivalActions } from "../../../components/revival-actions";
@@ -14,6 +15,25 @@ function ResultList({ title, items }: { title: string; items: string[] }) {
       </ul>
     </section>
   );
+}
+
+const UUID_RE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  if (!UUID_RE.test(id)) return { title: "Análisis no encontrado", robots: { index: false } };
+  const supabase = await createClient();
+  const { data } = await supabase.from("revivals").select("gh_user, repo, visibility, epitaph, result").eq("id", id).maybeSingle<Revival>();
+  if (!data) return { title: "Análisis no encontrado", robots: { index: false } };
+  const title = `${data.gh_user}/${data.repo}: cómo retomarlo hoy`;
+  const description = `Siguiente paso: ${data.result.paso_de_hoy}`.slice(0, 160);
+  return {
+    title,
+    description,
+    alternates: { canonical: `/r/${id}` },
+    openGraph: { type: "article", title, description, url: `/r/${id}`, images: ["/opengraph-image"] },
+    robots: data.visibility === "public" ? { index: true, follow: true } : { index: false, follow: false },
+  };
 }
 
 export default async function RevivalPage({ params }: { params: Promise<{ id: string }> }) {

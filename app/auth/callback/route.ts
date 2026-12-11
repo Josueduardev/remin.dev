@@ -3,9 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "../../../lib/supabase/server";
 
 function safeNext(value: string | null, origin: string) {
-  if (!value?.startsWith("/")) return new URL("/", origin);
+  if (!value?.startsWith("/")) return new URL("/dashboard", origin);
   const target = URL.parse(value, origin);
-  return target?.origin === origin ? target : new URL("/", origin);
+  return target?.origin === origin ? target : new URL("/dashboard", origin);
 }
 
 export async function GET(request: NextRequest) {
@@ -16,7 +16,10 @@ export async function GET(request: NextRequest) {
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(next);
+    if (!error) {
+      if (next.pathname === "/dashboard") next.searchParams.set("arranque", "1");
+      return NextResponse.redirect(next);
+    }
   }
   return NextResponse.redirect(new URL("/?error=login", origin));
 }

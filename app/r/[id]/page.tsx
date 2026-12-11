@@ -57,7 +57,10 @@ export default async function RevivalPage({ params }: { params: Promise<{ id: st
 
   return (
     <main className="mx-auto max-w-4xl space-y-9 px-6 py-9 sm:px-12">
-      <Link href={"/u/" + encodeURIComponent(data.gh_user)} className="text-sm text-[var(--muted)] hover:text-white">← Volver a los repositorios</Link>
+      <div className="flex flex-wrap gap-5 text-sm text-[var(--muted)]">
+        <Link href="/dashboard" className="hover:text-white">← Mi dashboard</Link>
+        <Link href={"/u/" + encodeURIComponent(data.gh_user)} className="hover:text-white">Ver repositorios de {data.gh_user}</Link>
+      </div>
       <header>
         <h1 className="break-words text-4xl font-semibold tracking-tight">{data.gh_user}/{data.repo}</h1>
         {result.confianza && <p className="mt-3 text-sm text-[var(--muted)]">Confianza del análisis: {result.confianza}</p>}

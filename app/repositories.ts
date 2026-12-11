@@ -2,7 +2,7 @@ export function isGitHubUser(value: string) {
   return value.length <= 39 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(value);
 }
 
-type GitHubRepository = {
+export type GitHubRepository = {
   id: number;
   name: string;
   description: string | null;
@@ -13,6 +13,26 @@ type GitHubRepository = {
   private: boolean;
   size: number;
 };
+
+export async function getDashboardRepositories(user: string) {
+  const repos: GitHubRepository[] = [];
+  let page = 1;
+  while (true) {
+    const response = await fetch(
+      "https://api.github.com/users/" + encodeURIComponent(user) + "/repos?type=owner&sort=pushed&per_page=100&page=" + page,
+      {
+        headers: { Accept: "application/vnd.github+json", "User-Agent": "Remindev" },
+        next: { revalidate: 300 },
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    if (!response.ok) throw new Error("No pudimos leer los repositorios de GitHub.");
+    const batch: GitHubRepository[] = await response.json();
+    repos.push(...batch.filter((repo) => !repo.private));
+    if (!response.headers.get("link")?.includes('rel="next"')) return repos;
+    page += 1;
+  }
+}
 
 export async function getPublicRepositories(user: string) {
   const response = await fetch(

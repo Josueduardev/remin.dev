@@ -26,7 +26,7 @@ export function ThemeToggle() {
 }
 
 export function Brand() {
-  return <Link className="brand" href="/"><span className="brand-mark"><Icon name="history" size={16} /></span>remindev</Link>;
+  return <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true" style={{ background: "url('/icon.svg') center / contain no-repeat" }} />remindev</Link>;
 }
 
 export function SiteNav({ links = true }: { links?: boolean }) {

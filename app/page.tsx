@@ -1,44 +1,68 @@
-import Image from "next/image";
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { GitHubAuthButton } from "../components/github-auth-button";
-import mark from "./icon.png";
-import { isGitHubUser } from "./repositories";
+
+const steps = [
+  ["01", "Encuentra lo que quedó en pausa", "Explora tus repos de GitHub por actividad. Ve qué sigue activo y qué lleva tiempo sin recibir cambios."],
+  ["02", "Recupera el contexto", "Remindev analiza commits, issues y documentación. Te muestra la evidencia que sustenta la recomendación."],
+  ["03", "Continúa donde trabajas", "Copia el prompt o descarga el contexto en Markdown para llevarlo a Codex, Claude Code, Cursor u otro agente."],
+];
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  async function search(form: FormData) {
-    "use server";
-    const username = String(form.get("username") ?? "").trim();
-    redirect(isGitHubUser(username) ? "/u/" + username : "/?error=usuario");
-  }
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden">
-      <div className="remindev-backdrop" aria-hidden="true" />
-      <div className="mx-auto max-w-5xl px-6 sm:px-12">
-      <header className="flex items-center gap-3 border-b border-white/15 py-7 text-lg font-semibold tracking-tight">
-        <Image src={mark} width={28} height={28} alt="" unoptimized />
-        <span className="mr-auto">remindev</span>
-        <GitHubAuthButton />
+    <main className="site">
+      <header className="site-nav shell">
+        <Link className="wordmark" href="/"><b aria-hidden="true">[&gt;]</b> remindev</Link>
+        <nav aria-label="Navegación principal"><a href="#como-funciona">Cómo funciona</a><a href="#ejemplo">Ver ejemplo</a></nav>
+        <GitHubAuthButton next="/dashboard" />
       </header>
-      {error === "login" && <p role="alert" className="mt-4 text-sm text-[var(--muted)]">No se pudo completar el acceso con GitHub. Intenta iniciar sesión de nuevo.</p>}
-      <section className="max-w-3xl py-20 sm:py-32">
-        <h1 className="max-w-2xl text-5xl font-semibold leading-[1.05] tracking-tight sm:text-7xl">Retoma tus proyectos.</h1>
-        <p className="mt-6 max-w-lg text-lg leading-relaxed text-[var(--muted)]">Mira qué repositorios has dejado en pausa y decide cuál retomar.</p>
-        <form action={search} className="mt-10 max-w-xl">
-          <label htmlFor="username" className="mb-3 block text-sm font-medium">Usuario de GitHub</label>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <input id="username" name="username" required maxLength={39} pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" autoComplete="off" placeholder="Tu nombre de usuario" className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5" />
-            <button className="rounded-lg bg-[var(--foreground)] px-5 py-3.5 font-semibold text-[var(--background)] hover:bg-neutral-200">Ver repositorios <span aria-hidden="true">↗</span></button>
+      {error === "login" && <p role="alert" className="shell notice">No se pudo completar el acceso con GitHub. Inténtalo de nuevo.</p>}
+
+      <section className="hero shell">
+        <div className="hero-art" aria-hidden="true" />
+        <div className="hero-content">
+          <p className="eyebrow"><i /> TU ESPACIO DE TRABAJO EN GITHUB</p>
+          <h1>Vuelve a tus<br /><em>proyectos.</em></h1>
+          <p className="hero-description">Encuentra los repos que dejaste en pausa. La IA reconstruye el contexto y te propone un próximo paso que puedes llevar a tu editor.</p>
+          <div className="hero-actions">
+            <Link className="action action-primary" href="/dashboard">Abrir mi dashboard <span aria-hidden="true">↗</span></Link>
+            <a className="action action-secondary" href="#ejemplo">Ver un análisis</a>
           </div>
-          {error === "usuario" ? (
-            <p role="alert" className="mt-3 text-sm">Escribe un nombre de usuario de GitHub válido.</p>
-          ) : (
-            <p className="mt-3 text-sm text-[var(--muted)]">Explora repositorios públicos sin iniciar sesión.</p>
-          )}
-        </form>
+        </div>
       </section>
-      </div>
+
+      <div className="tool-strip shell"><span>Lleva el contexto a</span><strong>Codex</strong><strong>Claude Code</strong><strong>Cursor</strong><strong>Markdown</strong></div>
+
+      <section className="shell workflow" id="como-funciona">
+        <div className="section-heading"><p className="eyebrow">EL FLUJO</p><h2>De un repo en pausa<br />a un siguiente paso.</h2></div>
+        <div className="step-grid">
+          {steps.map(([number, title, body]) => <article key={number} className="feature-card"><span className="step-number">{number}</span><h3>{title}</h3><p>{body}</p></article>)}
+        </div>
+      </section>
+
+      <section className="shell example-panel" id="ejemplo">
+        <div className="example-art" aria-hidden="true" />
+        <div className="example-content">
+          <p className="eyebrow">UN ANÁLISIS REAL</p>
+          <h2>Un consejo que puedes comprobar.</h2>
+          <p>Mira cómo Remindev conecta la evidencia de un repositorio con un siguiente paso, criterios de éxito y un prompt que puedes usar.</p>
+          <Link className="action action-secondary" href="/r/cba68fac-5d69-45ac-8dec-23e68a9f7415">Ver ejemplo de análisis <span aria-hidden="true">↗</span></Link>
+        </div>
+      </section>
+
+      <section className="shell explore">
+        <div><p className="eyebrow">TU SIGUIENTE PASO</p><h2>Abre tus proyectos.</h2></div>
+        <div><Link className="action action-primary" href="/dashboard">Ir a mi dashboard ↗</Link></div>
+      </section>
+
+      <section className="shell faq">
+        <h2>Preguntas frecuentes</h2>
+        <details><summary>¿Qué datos usa el análisis?</summary><p>El análisis usa información del repositorio, como el README, los commits recientes y los issues. Cada recomendación incluye evidencia para que puedas revisarla.</p></details>
+        <details><summary>¿Necesito iniciar sesión?</summary><p>Inicia sesión con GitHub para abrir tu dashboard y encontrar tus proyectos automáticamente. Puedes ver el análisis de ejemplo sin cuenta.</p></details>
+        <details><summary>¿Remindev modifica mi código?</summary><p>Remindev lee el repositorio y genera recomendaciones. Tú decides si quieres aplicar el siguiente paso en tu editor.</p></details>
+      </section>
+      <footer className="shell site-footer"><Link className="wordmark" href="/"><b aria-hidden="true">[&gt;]</b> remindev</Link><a href="https://github.com/Josueduardev/remindev">Código en GitHub ↗</a></footer>
     </main>
   );
 }

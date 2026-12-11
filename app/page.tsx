@@ -76,7 +76,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
         <div style={{ display: "flex", flexWrap: "wrap", gap: "1.4rem", alignItems: "center" }}>
           <Logo slug="supabase" name="Supabase" />
           <Logo slug="vercel" name="Vercel" />
-          <a className="logo" href="https://github.com/Josueduardev/remindev"><i style={{ ["--src" as string]: "url(/logos/github.svg)" }} aria-hidden="true" />Código</a>
+          <a className="logo" href="https://github.com/Josueduardev/remin.dev"><i style={{ ["--src" as string]: "url(/logos/github.svg)" }} aria-hidden="true" />Código</a>
         </div>
       </footer>
     </main>

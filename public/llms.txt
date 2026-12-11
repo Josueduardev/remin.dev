@@ -19,4 +19,4 @@ Gratis, sin login para repos públicos. El login con GitHub es opcional y solo p
 
 ## Tecnología
 
-Next.js en Vercel, Supabase (Postgres, RLS, Auth con GitHub y Edge Functions), GitHub REST API y OpenAI con salida estructurada. Código abierto: https://github.com/Josueduardev/remindev
+Next.js en Vercel, Supabase (Postgres, RLS, Auth con GitHub y Edge Functions), GitHub REST API y OpenAI con salida estructurada. Código abierto: https://github.com/Josueduardev/remin.dev

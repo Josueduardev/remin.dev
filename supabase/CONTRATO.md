@@ -121,3 +121,11 @@ Configuración en el dashboard (la hace el usuario):
 ```sql
 select id, visibility, gh_user, repo, deploy_status, created_at from public.revivals order by created_at desc limit 5;
 ```
+
+## Edge Function `insights`
+
+- `GET /functions/v1/insights?owner=&repo=` con header `apikey` (clave publicable). Sin login; solo repos públicos.
+- Respuesta: `{ insights: { categoria, mercado, modelos[], comparables[{ nombre, dominio, que_hace, ingresos, tipo_cifra: "publico"|"estimado", modelo }], oportunidad, confianza }, generado }`.
+- Errores: `{ error: { code, message, retryable } }` con `entrada_invalida`, `repo_no_encontrado`, `repo_privado`, `limite_alcanzado`, `ia_no_disponible`, `config_incompleta`, `error_interno`.
+- Límite: 10 consultas por IP cada 10 min y 300 por hora en total (tabla `revive_requests`, prefijo `insights:`). La página `/p/{owner}/{repo}` la cachea 24 h.
+- Las cifras de ingresos las genera la IA: `publico` = reportada públicamente; `estimado` = rango aproximado. La UI siempre lo indica.

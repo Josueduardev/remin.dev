@@ -2,7 +2,7 @@
 
 **Vuelve a tus proyectos olvidados.** Remindev revisa tus repos de GitHub, te dice en qué ibas y cuál es el siguiente paso. También te muestra quién ya gana dinero con una idea parecida.
 
-**Demo:** https://remindev-alpha.vercel.app
+**Demo:** https://remin-dev-zlmi.vercel.app
 
 > _English:_ Remindev turns your abandoned GitHub repos into a concrete next step. It reads the repo's evidence (commits, issues, README, manifest), uses AI to explain where you left off and what to do today, and exports a prompt for Codex, Claude Code or Cursor. Each project page also shows similar open-source repos to follow and AI-estimated market comparables.
 

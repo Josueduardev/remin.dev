@@ -13,9 +13,9 @@ Gratis, sin login para repos públicos. El login con GitHub es opcional y solo p
 
 ## Páginas
 
-- [Inicio](https://remindev-alpha.vercel.app/): busca un usuario de GitHub.
-- [Repos de un usuario](https://remindev-alpha.vercel.app/u/octocat): tablero por actividad, ejemplo con `octocat`.
-- Análisis: `https://remindev-alpha.vercel.app/r/{id}` con el siguiente paso, el prompt copiable y descarga en Markdown.
+- [Inicio](https://remin-dev-zlmi.vercel.app/): busca un usuario de GitHub.
+- [Repos de un usuario](https://remin-dev-zlmi.vercel.app/u/octocat): tablero por actividad, ejemplo con `octocat`.
+- Análisis: `https://remin-dev-zlmi.vercel.app/r/{id}` con el siguiente paso, el prompt copiable y descarga en Markdown.
 
 ## Tecnología
 

@@ -1,5 +1,5 @@
 // Datos del sitio compartidos por metadata, sitemap, robots y JSON-LD.
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://remindev.vercel.app").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://remin-dev-zlmi.vercel.app").replace(/\/$/, "");
 export const SITE_NAME = "Remindev";
 export const SITE_TITLE = "Remindev — Retoma tus proyectos de GitHub con IA";
 export const SITE_DESCRIPTION =

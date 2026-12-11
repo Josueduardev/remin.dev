@@ -3,8 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { revive, type ReviveError } from "../lib/revive";
+import { Icon } from "./icons";
 
-export function AnalyzeRepository({ owner, repo, autoStart = false }: { owner: string; repo: string; autoStart?: boolean }) {
+export function AnalyzeRepository({ owner, repo, autoStart = false, size = "sm" }: { owner: string; repo: string; autoStart?: boolean; size?: "sm" | "lg" }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ReviveError | null>(null);
@@ -41,13 +42,14 @@ export function AnalyzeRepository({ owner, repo, autoStart = false }: { owner: s
   }, [analyze, autoStart, owner, repo]);
 
   return (
-    <div className="mt-5">
+    <div>
       <button type="button" disabled={pending || error?.retryable === false} onClick={() => void analyze()}
-        className="rounded-md border border-[var(--border)] px-3 py-2 text-sm font-medium hover:bg-neutral-800 disabled:cursor-default disabled:opacity-65">
-        {pending ? "Analizando…" : error?.retryable ? "Reintentar" : "Analizar"}
+        className={"btn btn-primary" + (size === "sm" ? " btn-sm" : "")}>
+        <Icon name={pending ? "loader" : "sparkles"} size={size === "sm" ? 15 : 17} className={pending ? "spin" : undefined} />
+        <span className="btn-label">{pending ? "Analizando…" : error?.retryable ? "Reintentar" : "Analizar con IA"}</span>
       </button>
       {pending && <p role="status" className="sr-only">Analizando {repo}</p>}
-      {error && <p role="alert" className="mt-2 text-sm text-[var(--muted)]">{error.message}</p>}
+      {error && <p role="alert" className="alert mt-2">{error.message}</p>}
     </div>
   );
 }

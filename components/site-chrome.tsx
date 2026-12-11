@@ -1,0 +1,40 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Icon } from "./icons";
+import { GitHubAuthButton } from "./github-auth-button";
+
+export function Aurora() {
+  return <div className="aurora" aria-hidden="true"><span className="b1" /><span className="b2" /><span className="b3" /></div>;
+}
+
+export function ThemeToggle() {
+  const [theme, setTheme] = useState<string | null>(null);
+  useEffect(() => setTheme(document.documentElement.dataset.theme ?? "light"), []);
+  function toggle() {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("remindev-theme", next); } catch { /* storage unavailable */ }
+    setTheme(next);
+  }
+  return (
+    <button type="button" className="icon-btn" onClick={toggle} aria-label={theme === "dark" ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}>
+      <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
+    </button>
+  );
+}
+
+export function Brand() {
+  return <Link className="brand" href="/"><span className="brand-mark"><Icon name="history" size={16} /></span>remindev</Link>;
+}
+
+export function SiteNav({ links = true }: { links?: boolean }) {
+  return (
+    <header className="wrap nav">
+      <Brand />
+      {links && <nav className="nav-links" aria-label="Navegación principal"><a href="/#como-funciona">Cómo funciona</a><a href="/#ejemplo">Ejemplo</a><Link href="/dashboard">Dashboard</Link></nav>}
+      <div className="nav-right"><ThemeToggle /><GitHubAuthButton next="/dashboard" /></div>
+    </header>
+  );
+}

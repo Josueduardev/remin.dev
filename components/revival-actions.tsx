@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { revivalToMarkdown, type Revival } from "../lib/revive";
+import { Icon } from "./icons";
 
 export function RevivalActions({ revival }: { revival: Revival }) {
   const [status, setStatus] = useState("");
@@ -28,12 +29,12 @@ export function RevivalActions({ revival }: { revival: Revival }) {
   }
 
   return (
-    <div className="mt-5">
+    <div className="mt-6">
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={copy} className="rounded-md bg-[var(--foreground)] px-4 py-2.5 text-sm font-semibold text-[var(--background)]">Copiar prompt</button>
-        <button type="button" onClick={download} className="rounded-md border border-[var(--border)] px-4 py-2.5 text-sm font-medium">Descargar Markdown</button>
+        <button type="button" onClick={copy} className="btn btn-primary"><Icon name={status === "Prompt copiado." ? "check" : "copy"} size={16} /> Copiar prompt</button>
+        <button type="button" onClick={download} className="btn btn-ghost" style={{ color: "var(--ink)" }}><Icon name="download" size={16} /> Descargar Markdown</button>
       </div>
-      {status && <p role="status" className="mt-3 text-sm text-[var(--muted)]">{status}</p>}
+      {status && <p role="status" className="mt-3 text-sm" style={{ opacity: .75 }}>{status}</p>}
     </div>
   );
 }

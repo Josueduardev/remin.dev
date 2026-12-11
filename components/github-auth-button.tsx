@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient, linkGitHub, signInWithProvider } from "../lib/supabase/client";
+import { Icon } from "./icons";
 
 export function GitHubAuthButton({ next = "/dashboard", allowGoogle = false, connectGitHub = false }: { next?: string; allowGoogle?: boolean; connectGitHub?: boolean }) {
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -15,12 +16,12 @@ export function GitHubAuthButton({ next = "/dashboard", allowGoogle = false, con
     return () => data.subscription.unsubscribe();
   }, []);
 
-  if (user === undefined) return <span className="text-sm text-[var(--muted)]" role="status">Cargando sesión…</span>;
+  if (user === undefined) return <span className="icon-btn" role="status" aria-label="Cargando sesión"><Icon name="loader" size={16} className="spin" /></span>;
 
   if (user && connectGitHub) {
     return <div className="mt-4">
-      <button type="button" className="action action-primary" onClick={() => linkGitHub(next).catch((e: Error) => setError(e.message))}>Conectar GitHub</button>
-      {error && <p role="alert" className="mt-2 text-[var(--muted)]">{error}</p>}
+      <button type="button" className="btn btn-primary" onClick={() => linkGitHub(next).catch((e: Error) => setError(e.message))}><Icon name="github" size={16} /> Conectar GitHub</button>
+      {error && <p role="alert" className="alert">{error}</p>}
     </div>;
   }
 
@@ -28,10 +29,8 @@ export function GitHubAuthButton({ next = "/dashboard", allowGoogle = false, con
     const login = typeof user.user_metadata?.user_name === "string" ? "@" + user.user_metadata.user_name : "Mi cuenta";
     return (
       <form action="/auth/signout" method="post" className="flex items-center gap-3 text-sm">
-        <span className="hidden text-[var(--muted)] sm:inline">{login}</span>
-        <button type="submit" className="rounded-md border border-[var(--border)] px-3 py-1.5 hover:bg-[var(--surface)]">
-          Salir
-        </button>
+        <span className="hidden font-semibold sm:inline">{login}</span>
+        <button type="submit" className="icon-btn" aria-label="Cerrar sesión"><Icon name="logout" size={16} /></button>
       </form>
     );
   }
@@ -41,12 +40,12 @@ export function GitHubAuthButton({ next = "/dashboard", allowGoogle = false, con
       <button
         type="button"
         onClick={() => signInWithProvider("github", next).catch((e: Error) => setError(e.message))}
-        className="action action-secondary"
+        className="btn btn-dark btn-sm"
       >
-        Entrar con GitHub
+        <Icon name="github" size={16} /> Entrar con GitHub
       </button>
-      {allowGoogle && <button type="button" className="action action-secondary" onClick={() => signInWithProvider("google", next).catch((e: Error) => setError(e.message))}>Entrar con Google</button>}
-      {error && <p role="alert" className="mt-2 text-[var(--muted)]">{error}</p>}
+      {allowGoogle && <button type="button" className="btn btn-ghost btn-sm" onClick={() => signInWithProvider("google", next).catch((e: Error) => setError(e.message))}>Entrar con Google</button>}
+      {error && <p role="alert" className="alert">{error}</p>}
     </div>
   );
 }

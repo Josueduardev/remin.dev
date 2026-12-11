@@ -27,7 +27,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <SiteNav links={false} />
       <section className="wrap dash-head">
         <div className="reveal">
-          <p className="kicker"><span className="dot" /> {handle ? "@" + handle : "Espacio de trabajo"}</p>
+          <p className="kicker">{handle ? "@" + handle : "Espacio de trabajo"}</p>
           <h1 className="dash-title mt-3">Mis proyectos</h1>
           {!user && <p className="lead" style={{ marginInline: 0 }}>Conecta GitHub para ver tus repos ordenados por actividad y elegir cuál revivir.</p>}
           {user && !handle && <p className="lead" style={{ marginInline: 0 }}>Vincula tu cuenta de GitHub para encontrar tus proyectos.</p>}

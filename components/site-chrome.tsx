@@ -6,7 +6,7 @@ import { Icon } from "./icons";
 import { GitHubAuthButton } from "./github-auth-button";
 
 export function Aurora() {
-  return <div className="aurora" aria-hidden="true"><span className="b1" /><span className="b2" /><span className="b3" /></div>;
+  return <div className="aurora" aria-hidden="true" />;
 }
 
 export function ThemeToggle() {
@@ -33,8 +33,12 @@ export function SiteNav({ links = true }: { links?: boolean }) {
   return (
     <header className="wrap nav">
       <Brand />
-      {links && <nav className="nav-links" aria-label="Navegación principal"><a href="/#como-funciona">Cómo funciona</a><a href="/#ejemplo">Ejemplo</a><Link href="/dashboard">Dashboard</Link></nav>}
+      {links && <nav className="nav-links" aria-label="Navegación principal"><a href="/#como-funciona">Cómo funciona</a><Link href="/r/cba68fac-5d69-45ac-8dec-23e68a9f7415">Ejemplo</Link><Link href="/dashboard">Mis proyectos</Link></nav>}
       <div className="nav-right"><ThemeToggle /><GitHubAuthButton next="/dashboard" /></div>
     </header>
   );
+}
+
+export function Logo({ slug, name }: { slug: string; name: string }) {
+  return <span className="logo"><i style={{ ["--src" as string]: `url(/logos/${slug}.svg)` }} aria-hidden="true" />{name}</span>;
 }
